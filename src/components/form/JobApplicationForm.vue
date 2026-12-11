@@ -100,30 +100,24 @@
     </fieldset>
     <fieldset>
       <legend>Satus</legend>
-      <FormInput
+      <FormInputDate
         name="sendDate"
         title="Date send"
         :error="errors.sendDate"
-        :defaultValue="dateHelpers.format(jobApplication?.sendDate, 'yyyy-mm-dd')"
-        type="date"
         v-model="sendDate"
         v-bind="sendDateAttrs"
       />
-      <FormInput
+      <FormInputDate
         name="responseDate"
         title="Date refusing"
         :error="errors.responseDate"
-        :defaultValue="dateHelpers.format(jobApplication?.responseDate, 'yyyy-mm-dd')"
-        type="date"
         v-model="responseDate"
         v-bind="responseDateAttrs"
       />
-      <FormInput
+      <FormInputDate
         name="interviewDate"
         title="Date interview"
         :error="errors.interviewDate"
-        :defaultValue="dateHelpers.format(jobApplication?.interviewDate, 'yyyy-mm-dd')"
-        type="date"
         v-model="interviewDate"
         v-bind="interviewDateAttrs"
       />
@@ -182,11 +176,12 @@ import { toTypedSchema } from '@vee-validate/yup';
 import * as yup from 'yup';
 import FormInput from './FormInput.vue';
 import JobApplication from '@/modules/model/jobApplication';
-import { onMounted, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import FormGroupInputRadio from './FormGroupInputRadio.vue';
 import FormInputSelect from './FormInputSelect.vue';
 import FormToggle from './FormToggle.vue';
 import * as dateHelpers from '../../modules/helpers/dateHelpers' 
+import FormInputDate from './FormInputDate.vue';
 
 type JobApplicationFormProps = {
   jobApplication?: JobApplication;
@@ -195,22 +190,12 @@ type JobApplicationFormProps = {
 // TODO: Handle spontaneous application from mail with only mail and with all information
 // TODO: Handle application on linkedin
 
-const props = withDefaults(defineProps<JobApplicationFormProps>(), {
-  jobApplication: {
-    positiveReponse: false,
-    sendDate: new Date(),
-    companyInformation: {}
-  } as any
-});
+const props = defineProps<JobApplicationFormProps>();
 
 watch(
   () => props.jobApplication,
   (newValue) => {
-    if (newValue) {
-      console.log(newValue.sendDate)
-      console.log(newValue.sendDate?.toISOString().slice(0,10));
-      console.log(newValue.sendDate?.toLocaleDateString());
-      
+    if (newValue) {      
       applicationType.value = newValue.isSpontaneous === true ? 'spontaneous' : 'job_offer'
       societyName.value = newValue.companyInformation.societyName;
       sendDate.value = newValue.sendDate;
