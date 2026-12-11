@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { mount, type VueWrapper } from '@vue/test-utils';
 import FormInputDate from '@/components/form/FormInputDate.vue';
 import * as dateHelpers from '@/modules/helpers/dateHelpers';
 
 /** Mounts the input with a working v-model: each emitted value goes back in as `modelValue`. */
-const mountWithVModel = (modelValue?: Date) => {
-  const wrapper = mount(FormInputDate, {
+const mountWithVModel = (modelValue?: Date): VueWrapper => {
+  const wrapper: VueWrapper = mount(FormInputDate, {
     props: {
       name: 'sendDate',
       title: 'Date send',
