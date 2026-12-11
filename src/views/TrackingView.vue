@@ -173,6 +173,8 @@ const onDeleteApplication = (applicationId: string | undefined) => {
 
 const onUpdate = async (application: JobApplication) => {
   selectedApplication.value = application;
+  console.log(application);
+  
   showForm.value = true;
 };
 

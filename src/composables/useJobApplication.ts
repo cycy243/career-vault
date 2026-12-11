@@ -53,6 +53,9 @@ const toJobApplication = (id: string, data: DocumentData): JobApplication =>
     applicationId: id,
     societyName: data.companyInformation?.societyName ?? data.societyName,
     societyWebsite: data.companyInformation?.societyWebsite ?? data.societyWebsite,
+    contactFunction: data.contactInformation?.function,
+    contactMail: data.contactInformation?.mail,
+    contactName: data.contactInformation?.name,
     jobTitle: data.jobTitle ?? undefined,
     applicationLink: data.applicationLink ?? undefined,
     positiveReponse: data.positiveReponse ?? undefined,
@@ -215,6 +218,8 @@ export const useJobApplication = () => {
 
     currentPage.value = target;
     jobApplications.value = docs.map((d) => toJobApplication(d.id, d.data()));
+    console.log(jobApplications.value);
+    
   };
 
   /** Runs a page request for the current user, handling loading, errors and stale answers. */

@@ -48,7 +48,7 @@
       <legend>Contact</legend>
       <FormInputSelect
         inputLabel="How did you apply?"
-        :inputName="'apply-method'"
+        :inputName="'applyMethod'"
         :options="[
           { name: 'email', value: 'By email' },
           { name: 'website', value: 'With a website' },
@@ -104,7 +104,7 @@
         name="sendDate"
         title="Date send"
         :error="errors.sendDate"
-        :defaultValue="jobApplication?.sendDate?.toISOString().slice(0, 10)"
+        :defaultValue="dateHelpers.format(jobApplication?.sendDate, 'yyyy-mm-dd')"
         type="date"
         v-model="sendDate"
         v-bind="sendDateAttrs"
@@ -113,7 +113,7 @@
         name="responseDate"
         title="Date refusing"
         :error="errors.responseDate"
-        :defaultValue="jobApplication?.responseDate?.toISOString().slice(0, 10)"
+        :defaultValue="dateHelpers.format(jobApplication?.responseDate, 'yyyy-mm-dd')"
         type="date"
         v-model="responseDate"
         v-bind="responseDateAttrs"
@@ -122,7 +122,7 @@
         name="interviewDate"
         title="Date interview"
         :error="errors.interviewDate"
-        :defaultValue="jobApplication?.interviewDate?.toISOString().slice(0, 10)"
+        :defaultValue="dateHelpers.format(jobApplication?.interviewDate, 'yyyy-mm-dd')"
         type="date"
         v-model="interviewDate"
         v-bind="interviewDateAttrs"
@@ -186,6 +186,7 @@ import { onMounted, ref, watch } from 'vue';
 import FormGroupInputRadio from './FormGroupInputRadio.vue';
 import FormInputSelect from './FormInputSelect.vue';
 import FormToggle from './FormToggle.vue';
+import * as dateHelpers from '../../modules/helpers/dateHelpers' 
 
 type JobApplicationFormProps = {
   jobApplication?: JobApplication;
@@ -205,10 +206,11 @@ const props = withDefaults(defineProps<JobApplicationFormProps>(), {
 watch(
   () => props.jobApplication,
   (newValue) => {
-    console.log('set form data')
-    console.log(props.jobApplication);
-    
     if (newValue) {
+      console.log(newValue.sendDate)
+      console.log(newValue.sendDate?.toISOString().slice(0,10));
+      console.log(newValue.sendDate?.toLocaleDateString());
+      
       applicationType.value = newValue.isSpontaneous === true ? 'spontaneous' : 'job_offer'
       societyName.value = newValue.companyInformation.societyName;
       sendDate.value = newValue.sendDate;
@@ -226,7 +228,6 @@ watch(
       applyWebSite.value = newValue.webSiteApply;
     } else {
       resetForm();
-      isAccepted.value = false;
     }
   },
   {
@@ -234,29 +235,11 @@ watch(
   }
 );
 
-onMounted(() => {  
-  applicationType.value = 'job_offer'
-  societyName.value = props.jobApplication.companyInformation.societyName;
-  sendDate.value = props.jobApplication.sendDate;
-  interviewDate.value = props.jobApplication.interviewDate;
-  responseDate.value = props.jobApplication.responseDate;
-  offerDetails.value = props.jobApplication.applicationLink;
-  isAccepted.value = props.jobApplication.positiveReponse;
-  jobTitle.value = props.jobApplication.jobTitle;
-  societyWebsite.value = props.jobApplication.companyInformation.societyWebsite;
-  contactEmail.value = props.jobApplication.contactInformation?.mail;
-  contactName.value = props.jobApplication.contactInformation?.name;
-  contactFunction.value = props.jobApplication.contactInformation?.function;
-  offerDetails.value = props.jobApplication.applicationLink;
-  applyMethod.value = props.jobApplication.applicationMethod
-  applyWebSite.value = props.jobApplication.webSiteApply;
-})
-
 const schema = toTypedSchema(
   yup.object({
     societyName: yup.string().required("The company's name is required"),
     contactName: yup.string(),
-    applyMethod: yup.string(),
+    applyMethod: yup.string().notOneOf(['none']),
     contactEmail: yup
       .string()
       .email('The email should be a valid email')
@@ -296,7 +279,19 @@ const isSpontaneousApplication = (applicationType: string) => applicationType !=
 const { defineField, handleSubmit, errors, resetForm } = useForm({
   initialValues: {
     applicationType: 'spontaneous',
-    applyMethod: 'email'
+    applyMethod: 'email',
+    applyWebSite: undefined,
+    contactEmail: undefined,
+    contactFunction: undefined,
+    contactName: undefined,
+    interviewDate: undefined,
+    isAccepted: false,
+    jobTitle: undefined,
+    offerDetails: undefined,
+    responseDate: undefined,
+    sendDate: new Date(),
+    societyName: undefined,
+    societyWebsite: undefined
   },
   validationSchema: schema
 });
