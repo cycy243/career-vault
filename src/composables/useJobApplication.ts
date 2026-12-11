@@ -53,6 +53,12 @@ const toJobApplication = (id: string, data: DocumentData): JobApplication =>
     applicationId: id,
     societyName: data.companyInformation?.societyName ?? data.societyName,
     societyWebsite: data.companyInformation?.societyWebsite ?? data.societyWebsite,
+    // Legacy documents have contact information but no applicationMethod: they were sent by email.
+    // Without it, createJobApplication drops the contact and a save would erase it.
+    applicationMethod: data.applicationMethod ?? (data.contactInformation ? 'email' : undefined),
+    contactFunction: data.contactInformation?.function,
+    contactMail: data.contactInformation?.mail,
+    contactName: data.contactInformation?.name,
     jobTitle: data.jobTitle ?? undefined,
     applicationLink: data.applicationLink ?? undefined,
     positiveReponse: data.positiveReponse ?? undefined,
