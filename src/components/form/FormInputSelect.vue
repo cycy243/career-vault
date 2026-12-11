@@ -1,16 +1,24 @@
 <template>
   <div class="select-wrapper">
     <label :for="inputName">{{ inputLabel }}</label>
-    <VField :name="inputName" :id="inputName" as="select" v-model="value" @change="valueChanged">
-      <option value="none" selected>No options selected</option>
+    <select
+      :name="inputName"
+      :id="inputName"
+      :value="modelValue ?? 'none'"
+      @change="valueChanged"
+      @blur="$emit('blur')"
+    >
+      <option value="none">No options selected</option>
       <option v-for="option in options" :key="option.name" :value="option.name">
         {{ option.value }}
       </option>
-    </VField>
+    </select>
+    <div v-if="error" class="error_wrapper">
+      <p>{{ error }}</p>
+    </div>
   </div>
 </template>
 <script lang="ts">
-import { Field } from 'vee-validate';
 import { defineComponent, type PropType } from 'vue';
 
 export interface Option {
@@ -20,9 +28,6 @@ export interface Option {
 
 export default defineComponent({
   emits: ['update:modelValue', 'blur'],
-  components: {
-    VField: Field
-  },
   props: {
     inputName: {
       type: String,
@@ -36,24 +41,12 @@ export default defineComponent({
       type: Object as PropType<Array<Option>>,
       required: true
     },
-    modelValue: String
-  },
-  data() {
-    return {
-      value: ''
-    };
+    modelValue: String,
+    error: String
   },
   methods: {
-    valueChanged(event: any) {
-      this.$emit('update:modelValue', event.target.value);
-    }
-  },
-  watch: {
-    modelValue: {
-      handler(newVal: String) {
-        this.value = newVal?.toString();
-      },
-      immediate: true
+    valueChanged(event: Event) {
+      this.$emit('update:modelValue', (event.target as HTMLSelectElement).value);
     }
   }
 });
@@ -64,6 +57,7 @@ export default defineComponent({
   grid-template-columns: 9rem minmax(0, 1fr);
   align-items: center;
   column-gap: 0.75rem;
+  row-gap: 0.2rem;
 }
 
 label {
@@ -71,9 +65,19 @@ label {
   font-weight: 500;
 }
 
+.error_wrapper {
+  grid-column: 2;
+  font-size: 0.85rem;
+  color: var(--cv-error);
+}
+
 @media (max-width: 520px) {
   .select-wrapper {
     grid-template-columns: 1fr;
+  }
+
+  .error_wrapper {
+    grid-column: 1;
   }
 }
 </style>

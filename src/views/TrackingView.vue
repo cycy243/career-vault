@@ -101,7 +101,7 @@ import { useConfirm } from 'primevue/useconfirm';
 const JobApplicationTable = defineAsyncComponent({
   loader: () => import('@/components/table/JobApplicationTable.vue'),
   loadingComponent: { render: () => h('div', { class: 'table-skeleton', 'aria-busy': 'true' }) },
-  delay: 10
+  delay: 150
 });
 
 const {
@@ -173,8 +173,6 @@ const onDeleteApplication = (applicationId: string | undefined) => {
 
 const onUpdate = async (application: JobApplication) => {
   selectedApplication.value = application;
-  console.log(application);
-  
   showForm.value = true;
 };
 

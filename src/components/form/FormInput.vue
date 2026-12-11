@@ -61,8 +61,6 @@ watch(
   () => props.defaultValue,
   (newValue) => {
     internalValue.value = newValue;
-    console.log(newValue);
-    
   }
 );
 

@@ -54,6 +54,7 @@
           { name: 'website', value: 'With a website' },
           { name: 'linkedin', value: 'Via LinkedIn' }
         ]"
+        :error="errors.applyMethod"
         v-model="applyMethod"
         v-bind="applyMethodAttrs"
       />
@@ -180,7 +181,6 @@ import { ref, watch } from 'vue';
 import FormGroupInputRadio from './FormGroupInputRadio.vue';
 import FormInputSelect from './FormInputSelect.vue';
 import FormToggle from './FormToggle.vue';
-import * as dateHelpers from '../../modules/helpers/dateHelpers' 
 import FormInputDate from './FormInputDate.vue';
 
 type JobApplicationFormProps = {
@@ -195,8 +195,8 @@ const props = defineProps<JobApplicationFormProps>();
 watch(
   () => props.jobApplication,
   (newValue) => {
-    if (newValue) {      
-      applicationType.value = newValue.isSpontaneous === true ? 'spontaneous' : 'job_offer'
+    if (newValue) {
+      applicationType.value = newValue.isSpontaneous === true ? 'spontaneous' : 'job_offer';
       societyName.value = newValue.companyInformation.societyName;
       sendDate.value = newValue.sendDate;
       interviewDate.value = newValue.interviewDate;
@@ -209,10 +209,10 @@ watch(
       contactName.value = newValue.contactInformation?.name;
       contactFunction.value = newValue.contactInformation?.function;
       offerDetails.value = newValue.applicationLink;
-      applyMethod.value = newValue.applicationMethod
+      applyMethod.value = newValue.applicationMethod ?? 'none';
       applyWebSite.value = newValue.webSiteApply;
     } else {
-      resetForm();
+      resetForm({ values: initialValues() });
     }
   },
   {
@@ -224,7 +224,7 @@ const schema = toTypedSchema(
   yup.object({
     societyName: yup.string().required("The company's name is required"),
     contactName: yup.string(),
-    applyMethod: yup.string().notOneOf(['none']),
+    applyMethod: yup.string().notOneOf(['none'], 'Please select how you applied'),
     contactEmail: yup
       .string()
       .email('The email should be a valid email')
@@ -261,23 +261,26 @@ const schema = toTypedSchema(
 
 const isSpontaneousApplication = (applicationType: string) => applicationType !== 'job_offer';
 
+// A function so that each reset gets today's date as send date, not the mount date.
+const initialValues = () => ({
+  applicationType: 'spontaneous',
+  applyMethod: 'email',
+  applyWebSite: undefined,
+  contactEmail: undefined,
+  contactFunction: undefined,
+  contactName: undefined,
+  interviewDate: undefined,
+  isAccepted: false,
+  jobTitle: undefined,
+  offerDetails: undefined,
+  responseDate: undefined,
+  sendDate: new Date(),
+  societyName: undefined,
+  societyWebsite: undefined
+});
+
 const { defineField, handleSubmit, errors, resetForm } = useForm({
-  initialValues: {
-    applicationType: 'spontaneous',
-    applyMethod: 'email',
-    applyWebSite: undefined,
-    contactEmail: undefined,
-    contactFunction: undefined,
-    contactName: undefined,
-    interviewDate: undefined,
-    isAccepted: false,
-    jobTitle: undefined,
-    offerDetails: undefined,
-    responseDate: undefined,
-    sendDate: new Date(),
-    societyName: undefined,
-    societyWebsite: undefined
-  },
+  initialValues: initialValues(),
   validationSchema: schema
 });
 
@@ -303,7 +306,7 @@ const onSubmit = handleSubmit(
     submittedApplication.applicationId = props.jobApplication?.applicationId;
 
     emit('submit', submittedApplication, applicationFile.value || '');
-    resetForm();
+    resetForm({ values: initialValues() });
   },
   ({ errors }) => {
     console.log(errors);

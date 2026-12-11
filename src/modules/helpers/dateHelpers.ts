@@ -1,14 +1,11 @@
-const pad = (num: number) => num < 10 ? `0${num}` : `${num}`
+const pad = (num: number, length = 2) => `${num}`.padStart(length, '0');
 
-export const format = (date: Date | undefined, format: string) => {
-    if(!date)
-        return undefined;
-    
-    let result = format;
+/** Formats a date with the `yyyy`, `mm` and `dd` tokens, using local time. */
+export const format = (date: Date | undefined, pattern: string) => {
+  if (!date || Number.isNaN(date.getTime())) return undefined;
 
-    result = result.replace("yyyy", `${date.getFullYear()}`)
-        .replace("dd", `${pad(date.getDate())}`)
-        .replace("mm", `${pad(date.getMonth()+1)}`);
-
-    return result;
-}
+  return pattern
+    .replace('yyyy', pad(date.getFullYear(), 4))
+    .replace('mm', pad(date.getMonth() + 1))
+    .replace('dd', pad(date.getDate()));
+};

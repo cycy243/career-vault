@@ -35,11 +35,16 @@ const emit = defineEmits<{
 // <input type="date"> displays only 'yyyy-mm-dd' strings
 const toInputValue = (date: Date | undefined) => dateHelpers.format(date, 'yyyy-mm-dd') ?? '';
 
-// 'yyyy-mm-dd' -> local Date (new Date('yyyy-mm-dd') would be UTC midnight)
+// 'yyyy-mm-dd' -> local Date (new Date('yyyy-mm-dd') would be UTC midnight).
+// setFullYear keeps years 0-99 as is (new Date(y, m, d) maps them to 1900-1999),
+// so the value doesn't change while the user is typing the year digit by digit.
 const toDate = (value: string): Date | undefined => {
   if (!value) return undefined;
   const [year, month, day] = value.split('-').map(Number);
-  return new Date(year, month - 1, day);
+  const date = new Date(0);
+  date.setFullYear(year, month - 1, day);
+  date.setHours(0, 0, 0, 0);
+  return date;
 };
 
 const internalValue = ref(toInputValue(props.modelValue ?? props.defaultValue));
@@ -70,23 +75,14 @@ label {
   font-weight: 500;
 }
 
-input:not([type='radio']):not([type='checkbox']) {
+input {
   width: 100%;
-}
-
-input[type='checkbox'] {
-  justify-self: start;
 }
 
 .error_wrapper {
   grid-column: 2;
   font-size: 0.85rem;
   color: var(--cv-error);
-}
-
-.true_false div {
-  display: flex;
-  gap: 1rem;
 }
 
 @media (max-width: 520px) {

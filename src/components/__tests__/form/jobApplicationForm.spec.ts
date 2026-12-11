@@ -5,6 +5,7 @@ import JobApplicationForm from '@/components/form/JobApplicationForm.vue';
 import { nextTick } from 'vue';
 import * as applications from '@/components/__tests__/jobApplicationData';
 import { PrimeVue } from '@primevue/core';
+import * as dateHelpers from '@/modules/helpers/dateHelpers';
 
 /**
  * I don't test the "emit"
@@ -14,10 +15,10 @@ describe('JobApplicationForm test', () => {
   it('if form is empty or not valid then no submit is emmitted when button clicked', async () => {
     const wrapper = mount(JobApplicationForm, {
       global: {
-        plugins: [PrimeVue],
-      },
+        plugins: [PrimeVue]
+      }
     });
-    
+
     await wrapper.find("input[value='job_offer']").setValue();
 
     await nextTick();
@@ -77,12 +78,12 @@ describe('JobApplicationForm test', () => {
     ).toBe(application.jobTitle);
 
     expect((wrapper.find('input[name="sendDate"]').element as HTMLInputElement).value).toBe(
-      application.sendDate?.toISOString().slice(0, 10)
+      dateHelpers.format(application.sendDate, 'yyyy-mm-dd')
     );
     assert.isEmpty((wrapper.find('input[name="responseDate"]').element as HTMLInputElement).value);
-    expect((wrapper.find("div:has(label[for='isAccepted']) input").element as HTMLInputElement).checked).toBe(
-      application.positiveReponse
-    );
+    expect(
+      (wrapper.find("div:has(label[for='isAccepted']) input").element as HTMLInputElement).checked
+    ).toBe(application.positiveReponse);
   });
 
   it('when type is "spontaneous" and form is submitting without being completed than there are not error for field like "offerDetails"', async () => {
@@ -114,8 +115,8 @@ describe('JobApplicationForm test', () => {
     // Mount the component with an 'onSubmit' prop handler
     const wrapper = mount(JobApplicationForm, {
       global: {
-        plugins: [PrimeVue],
-      },
+        plugins: [PrimeVue]
+      }
     });
 
     // Fill out form inputs
@@ -124,7 +125,7 @@ describe('JobApplicationForm test', () => {
       .setValue(application.companyInformation!.societyName);
     await wrapper
       .find('input[name="sendDate"]')
-      .setValue(application.sendDate?.toISOString().slice(0, 10));
+      .setValue(dateHelpers.format(application.sendDate, 'yyyy-mm-dd'));
     await wrapper.find('input[name="contactEmail"]').setValue(application.contactInformation?.mail);
 
     // Click the checkbox and ensure it's checked
