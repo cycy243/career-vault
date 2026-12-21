@@ -320,11 +320,14 @@ export const useJobApplication = () => {
     }
   };
 
+  /** A new file or link replaces the stored one; without one, the stored link is kept. */
   const updateApplication = async (
-    application: JobApplication
+    application: JobApplication,
+    offerDetails: File | string = ''
   ): Promise<JobApplication | undefined> => {
     error.value = undefined;
     try {
+      if (offerDetails) application.applicationLink = await uploadOfferDetails(offerDetails);
       await updateDoc(
         doc(jobApplicationsCollection, application.applicationId),
         toFirestoreData(application)
@@ -344,7 +347,7 @@ export const useJobApplication = () => {
   ): Promise<JobApplication | undefined> =>
     application.applicationId === undefined
       ? addApplication(application, offerDetails)
-      : updateApplication(application);
+      : updateApplication(application, offerDetails);
 
   const deleteApplication = async (applicationId: string): Promise<boolean> => {
     error.value = undefined;

@@ -304,6 +304,8 @@ const onSubmit = handleSubmit(
     });
 
     submittedApplication.applicationId = props.jobApplication?.applicationId;
+    // Keep the link already stored when no new file or link is given.
+    submittedApplication.applicationLink = props.jobApplication?.applicationLink;
 
     emit('submit', submittedApplication, applicationFile.value || '');
     resetForm({ values: initialValues() });
