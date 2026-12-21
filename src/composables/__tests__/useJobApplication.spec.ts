@@ -458,6 +458,49 @@ describe('useJobApplication Tests', () => {
       expect(jobApplications.value[0].jobTitle).toBe('Lead');
     });
 
+    const storedLink = () =>
+      fakeFirestore.store.find((d) => d.id === 'app-001')!.data.applicationLink;
+    const linkedApplication = (applicationLink?: string) =>
+      JobApplication.createJobApplication({
+        societyName: 'Corp',
+        jobTitle: 'Lead',
+        applicationId: 'app-001',
+        applicationLink
+      });
+
+    it('updating without a new file or link keeps the stored link', async () => {
+      const { saveApplication } = useJobApplication();
+
+      await saveApplication(linkedApplication('https://jobs.example/offer'), '');
+
+      expect(storedLink()).toBe('https://jobs.example/offer');
+    });
+
+    it('updating with a new link replaces the stored link', async () => {
+      const { saveApplication } = useJobApplication();
+
+      await saveApplication(
+        linkedApplication('https://jobs.example/old'),
+        'https://jobs.example/new'
+      );
+
+      expect(storedLink()).toBe('https://jobs.example/new');
+    });
+
+    it('updating with a new file uploads it and stores its url', async () => {
+      mockedFireStorage.uploadBytes.mockResolvedValueOnce({ ref: {} } as UploadResult);
+      mockedFireStorage.getDownloadURL.mockResolvedValueOnce('https://storage.example/offer.pdf');
+      const { saveApplication } = useJobApplication();
+
+      await saveApplication(
+        linkedApplication('https://jobs.example/old'),
+        new File([], 'offer.pdf')
+      );
+
+      expect(mockedFireStorage.uploadBytes).toHaveBeenCalled();
+      expect(storedLink()).toBe('https://storage.example/offer.pdf');
+    });
+
     it('deleteApplication removes the application from the list', async () => {
       const { jobApplications, deleteApplication, loadCurrentUserJobApplication } =
         useJobApplication();

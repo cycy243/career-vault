@@ -6,6 +6,7 @@ import { nextTick } from 'vue';
 import * as applications from '@/components/__tests__/jobApplicationData';
 import { PrimeVue } from '@primevue/core';
 import * as dateHelpers from '@/modules/helpers/dateHelpers';
+import JobApplication from '@/modules/model/jobApplication';
 
 /**
  * I don't test the "emit"
@@ -84,6 +85,31 @@ describe('JobApplicationForm test', () => {
     expect(
       (wrapper.find("div:has(label[for='isAccepted']) input").element as HTMLInputElement).checked
     ).toBe(application.positiveReponse);
+  });
+
+  it('submitting an edited application keeps its link', async () => {
+    const application = JobApplication.createJobApplication({
+      societyName: 'Test_Society',
+      jobTitle: 'Software developer',
+      sendDate: new Date(),
+      applicationLink: 'https://www.truc.com/offer',
+      applicationId: 'app-001',
+      applicationMethod: 'website',
+      webSiteApply: 'https://www.truc.com'
+    });
+    const wrapper = mount(JobApplicationForm, { global: { plugins: [PrimeVue] } });
+    await wrapper.setProps({ jobApplication: application });
+
+    await nextTick();
+    await flushPromises();
+    await wrapper.find('form').trigger('submit');
+
+    await vi.waitFor(() => {
+      expect(wrapper.emitted('submit')).toBeDefined();
+    });
+    const [submitted] = wrapper.emitted('submit')![0] as [JobApplication, File | string];
+    expect(submitted.applicationId).toBe(application.applicationId);
+    expect(submitted.applicationLink).toBe(application.applicationLink);
   });
 
   it('when type is "spontaneous" and form is submitting without being completed than there are not error for field like "offerDetails"', async () => {
